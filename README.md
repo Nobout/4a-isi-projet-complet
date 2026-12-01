@@ -35,11 +35,11 @@ pip install -r requirements.txt
 ```
 
 ### 3. Lancer l'application
-À chaque lancement du projet, activer l'environnement virtuel dans `4a-isi-projet-back` puis démarrer le serveur FastAPI :
+A chaque lancement du projet, activer l'environnement virtuel dans `4a-isi-projet-back` puis démarrer le serveur FastAPI :
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
 fastapi dev app/main.py
 ```
 
-L'application est ensuite accessible sur `http://127.0.0.1:8000` (et la documentation de l'API sur `http://127.0.0.1:8000/docs`).
+L'application est ensuite accessible sur `http://127.0.0.1:8000`.
