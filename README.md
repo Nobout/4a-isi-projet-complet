@@ -34,8 +34,6 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-*(Sous Linux ou Git Bash, remplacer l'activation par `source .venv/Scripts/activate`.)*
-
 ### 3. Lancer l'application
 À chaque lancement du projet, activer l'environnement virtuel dans `4a-isi-projet-back` puis démarrer le serveur FastAPI :
 
