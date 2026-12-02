@@ -43,3 +43,9 @@ fastapi dev app/main.py
 ```
 
 L'application est ensuite accessible sur `http://127.0.0.1:8000`.
+
+### 4. Créer un admin avec un compte qui existe déjà directement dans la bdd
+
+```sql
+UPDATE users SET is_admin = 1 WHERE username = 'admin';
+```
