@@ -1,4 +1,4 @@
-# Pol-eat-heck — Projet complet
+# Pol-eat-heck - Projet complet
 
 ## Dépôts du projet
 
