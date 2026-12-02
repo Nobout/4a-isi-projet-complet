@@ -113,7 +113,7 @@ class OrderItemIn(SQLModel):
 
 
 class OrderCreate(SQLModel):
-    user_id: int  # TODO security : sera remplacé par l'utilisateur du token
+    user_id: int  
     pickup_date: datetime.date
     items: list[OrderItemIn] = Field(min_length=1)
 
