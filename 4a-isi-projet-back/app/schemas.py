@@ -95,11 +95,9 @@ class MenuRead(SQLModel):
 
 class OrderStatus(str, Enum):
     pending = "pending"
-    in_progress = "in_progress"
+    confirmed = "confirmed"
     completed = "completed"
-    delivered = "delivered"
     cancelled = "cancelled"
-    no_show = "no_show"
 
 
 class OrderItemIn(SQLModel):

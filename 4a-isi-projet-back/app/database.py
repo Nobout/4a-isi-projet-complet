@@ -4,6 +4,7 @@ from sqlmodel import SQLModel, create_engine, Session
 
 # Chemin vers la base de données SQLite (indépendant du dossier de lancement)
 DB_PATH = Path(__file__).resolve().parent.parent.parent / "4a-isi-projet-db" / "data.db"
+DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 sqlite_url = f"sqlite:///{DB_PATH}"
 
 # Création du moteur de connexion
