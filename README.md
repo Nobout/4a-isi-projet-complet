@@ -42,6 +42,10 @@ A chaque lancement du projet, activer l'environnement virtuel dans `4a-isi-proje
 fastapi dev app/main.py
 ```
 
+```text
+http://127.0.0.1:8000/
+```
+
 L'application est ensuite accessible sur `http://127.0.0.1:8000`.
 
 ### 4. Créer un admin avec un compte qui existe déjà directement dans la bdd
