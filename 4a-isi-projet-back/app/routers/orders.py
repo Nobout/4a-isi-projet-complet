@@ -6,18 +6,15 @@ from sqlmodel import Session, select
 from app.database import get_session
 from app.models import ClosingDay, Menu, MenuProduct, Order, OrderItem, Product, User
 from app.schemas import OrderCreate, OrderRead, OrderItemRead, OrderStatus, OrderStatusUpdate
-from app.security import get_current_admin
 
 router = APIRouter(prefix="/orders", tags=["orders"])
 
 # Transitions de statut autorisées
-TRANSITIONS = {
-    "pending": {"in_progress", "cancelled"},
-    "in_progress": {"completed", "cancelled"},
-    "completed": {"delivered", "no_show"},
-    "delivered": set(),
+ALLOWED_TRANSITIONS = {
+    "pending": {"confirmed", "cancelled"},
+    "confirmed": {"completed", "cancelled"},
+    "completed": set(),
     "cancelled": set(),
-    "no_show": set(),
 }
 
 
@@ -66,7 +63,7 @@ def restore_stock(session: Session, order: Order):
 
 
 def change_status(session: Session, order: Order, new_status: str):
-    if new_status not in TRANSITIONS[order.status]:
+    if new_status not in ALLOWED_TRANSITIONS[order.status]:
         raise HTTPException(
             status_code=409,
             detail=f"Passage de '{order.status}' à '{new_status}' impossible",
@@ -199,7 +196,7 @@ def update_status(
     order_id: int,
     data: OrderStatusUpdate,
     session: Session = Depends(get_session),
-    admin=Depends(get_current_admin),  # TODO security
+    # admin=Depends(get_current_admin),  # TODO security
 ):
     order = session.get(Order, order_id)
     if order is None:

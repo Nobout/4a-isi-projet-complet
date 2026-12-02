@@ -11,10 +11,9 @@ from app.routers import users, products,closing_days, menus, orders
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Démarrage : création des tables
+    # création des tables
     create_db_and_tables()
     yield
-    # Arrêt : rien à nettoyer pour l'instant
 
 
 app = FastAPI(

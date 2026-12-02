@@ -1,8 +1,7 @@
+import hashlib
 import secrets
 from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException
-from jose import jwt
-from passlib.context import CryptContext
 from pydantic import BaseModel
 from sqlmodel import Session, select
 
@@ -12,9 +11,10 @@ from app.models import User
 router = APIRouter(prefix="/users", tags=["users"])
 auth_router = APIRouter(prefix="/auth", tags=["auth"])
 
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
-SECRET_KEY = "pol-eat-heck-dev-secret"
-ALGORITHM = "HS256"
+
+def hash_password(password: str) -> str:
+    """Transforme un mot de passe en empreinte SHA-256."""
+    return hashlib.sha256(password.encode()).hexdigest()
 
 
 class UserCreateRequest(BaseModel):
@@ -27,6 +27,10 @@ class LoginRequest(BaseModel):
     password: str
 
 
+class PasswordUpdate(BaseModel):
+    new_password: str
+
+
 @router.post("/", status_code=201, summary="Créer un compte utilisateur")
 def create_user(data: UserCreateRequest, session: Session = Depends(get_session)):
     existing = session.exec(select(User).where(User.username == data.username)).first()
@@ -34,7 +38,7 @@ def create_user(data: UserCreateRequest, session: Session = Depends(get_session)
         raise HTTPException(status_code=409, detail="Nom d'utilisateur déjà utilisé")
 
     raw_password = data.password or secrets.token_urlsafe(8)
-    user = User(username=data.username, password=pwd_context.hash(raw_password))
+    user = User(username=data.username, password=hash_password(raw_password))
     session.add(user)
     session.commit()
     session.refresh(user)
@@ -48,19 +52,35 @@ def create_user(data: UserCreateRequest, session: Session = Depends(get_session)
 @auth_router.post("/login", summary="Connexion utilisateur")
 def login(data: LoginRequest, session: Session = Depends(get_session)):
     user = session.exec(select(User).where(User.username == data.username)).first()
-    if not user or not pwd_context.verify(data.password, user.password):
+    if not user or user.password != hash_password(data.password):
         raise HTTPException(status_code=401, detail="Identifiants invalides")
+    if user.is_blocked:
+        raise HTTPException(status_code=403, detail="Compte bloqué")
 
-    token = jwt.encode({"sub": str(user.id), "username": user.username}, SECRET_KEY, algorithm=ALGORITHM)
     return {
-        "access_token": token,
-        "token_type": "bearer",
         "user_id": user.id,
         "username": user.username,
+        "is_admin": user.is_admin,
     }
 
 
-@router.patch("/{uid}", summary="Update specific information for current user")
-def modify(uid: int, session: Session = Depends(get_session)):
-    # Version mock : on remplira avec la vraie logique plus tard
-    return {"uid": uid, "message": "not implemented"}
+@router.patch("/{uid}/password", summary="Modifier le mot de passe")
+def update_password(uid: int, data: PasswordUpdate, session: Session = Depends(get_session)):
+    user = session.get(User, uid)
+    if not user:
+        raise HTTPException(status_code=404, detail="Utilisateur introuvable")
+    user.password = hash_password(data.new_password)
+    session.add(user)
+    session.commit()
+    return {"message": "Mot de passe mis à jour"}
+
+
+@router.patch("/{uid}/block", summary="Bloquer un compte utilisateur")
+def block_user(uid: int, session: Session = Depends(get_session)):
+    user = session.get(User, uid)
+    if not user:
+        raise HTTPException(status_code=404, detail="Utilisateur introuvable")
+    user.is_blocked = True
+    session.add(user)
+    session.commit()
+    return {"id": user.id, "username": user.username, "is_blocked": user.is_blocked}

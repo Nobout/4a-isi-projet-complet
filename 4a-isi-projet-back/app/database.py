@@ -1,16 +1,17 @@
+from sqlmodel import SQLModel, create_engine, Session
 from pathlib import Path
 from sqlalchemy import event
 from sqlmodel import SQLModel, create_engine, Session
-
-# Chemin vers la base de données SQLite (indépendant du dossier de lancement)
+        
+# Chemin vers la base de données SQLite
 DB_PATH = Path(__file__).resolve().parent.parent.parent / "4a-isi-projet-db" / "data.db"
+DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 sqlite_url = f"sqlite:///{DB_PATH}"
 
 # Création du moteur de connexion
 engine = create_engine(sqlite_url, echo=True, connect_args={"check_same_thread": False})
 
-
-@event.listens_for(engine, "connect")
+# @event.listens_for(engine, "connect")
 def set_sqlite_pragma(dbapi_connection, connection_record):
     cursor = dbapi_connection.cursor()
     cursor.execute("PRAGMA foreign_keys=ON")
